@@ -26,17 +26,17 @@ class HalfAdder extends Module{
      */
 
     /* Defining 2 inputs A and B as well as outputs Sum and Carryout*/
-    val SignalA = Input(UInt(1.W))
-    val SignalB = Input(UInt(1.W))
-    val SignalCout = Output(UInt(1.W))
-    val SignalS = Output(UInt(1.W))
+    val a = Input(UInt(1.W))
+    val b = Input(UInt(1.W))
+    val co = Output(UInt(1.W))
+    val s = Output(UInt(1.W))
     })
 
   /* 
    * TODO: Describe output behaviour based on the input values
    */
-  io.SignalCout := io.SignalA & io.SignalB
-  io.SignalS := io.SignalA ^ io.SignalB
+  io.co := io.a & io.b
+  io.s := io.a ^ io.b
 
 }
 
