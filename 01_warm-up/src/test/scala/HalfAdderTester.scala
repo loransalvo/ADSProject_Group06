@@ -25,25 +25,29 @@ class HalfAdderTester extends AnyFlatSpec with ChiselScalatestTester {
           //dut.io.ci.poke(...)
           dut.io.s.expect(0.U)
           dut.io.co.expect(0.U)
-          
+          dut.clock.step()
+
+
           dut.io.a.poke(0.U)
           dut.io.b.poke(1.U)
           // dut.io.ci.poke(...)
           dut.io.s.expect(1.U)
           dut.io.co.expect(0.U)
+          dut.clock.step()
 
           dut.io.a.poke(1.U)
           dut.io.b.poke(0.U)
-          // dut.io.ci.poke(...)
+           // dut.io.ci.poke(...)
           dut.io.s.expect(1.U)
           dut.io.co.expect(0.U)
+          dut.clock.step()
 
           dut.io.a.poke(1.U)
           dut.io.b.poke(1.U)
           // dut.io.ci.poke(...)
           dut.io.s.expect(0.U)
           dut.io.co.expect(1.U)
-
+          dut.clock.step()
 
 
         }
