@@ -19,16 +19,25 @@ class FullAdderTester extends AnyFlatSpec with ChiselScalatestTester {
 
   "FullAdder" should "work" in {
     test(new FullAdder).withAnnotations(Seq(WriteVcdAnnotation)) { dut =>
+          for(a <- 0 to 1){
+            for(b <- 0 to 1){
+              for(ci <- 0 to 1) {
+                val result = a + b + ci
 
-          /*dut.io.a.poke(...)
-           *dut.io.b.poke(...)
-           *dut.io.ci.poke(...)
-           *dut.io.s.expect(...)
-           *dut.io.co.expect(...)
-           *...
-           *TODO: Insert your test cases
-           */
+                val sum = result & 1
+                val carry = result >> 1
 
+                dut.io.a.poke(a.U)
+                dut.io.b.poke(b.U)
+                dut.io.ci.poke(ci.U)
+
+                dut.io.s.expect(sum.U)
+                dut.io.co.expect(carry.U)
+
+                dut.clock.step(1) // move one clock cycle ahead
+              }
+            }
+          }
         }
     } 
 }
