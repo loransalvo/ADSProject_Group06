@@ -89,19 +89,49 @@ class FourBitAdder extends Module{
 
   val io = IO(new Bundle {
     /* 
-     * TODO: Define IO ports of a 4-bit ripple-carry-adder as presented in the lecture
+     * Define IO ports of a 4-bit ripple-carry-adder as presented in the lecture
      */
+    val aFour = Input(UInt(4.W))
+    val bFour = Input(UInt(4.W))
+    val sFour = Input(UInt(4.W))
+    val coFour = Input(UInt(1.W))
 
     
     
     })
 
   /* 
-   * TODO: Instanciate the full adders and one half adderbased on the previously defined classes
+   * Instanciate the full adders and one half adderbased on the previously defined classes
    */
+  val ha = Module(new HalfAdder)
+  val fa1 = Module(new FullAdder)
+  val fa2 = Module(new FullAdder)
+  val fa3 = Module(new FullAdder)
 
 
   /* 
    * TODO: Describe output behaviour based on the input values and the internal 
    */
+  ha.io.a := io.aFour(0) // inputs of the half adder are LSBs of aFour and bFour
+  ha.io.b := io.bFour(0)
+  io.sFour(0) := ha.io.s // the LSB of sFour is the s from the half adder
+
+  /*inputs of the first full adder are bit 1 of aFour and bFour and co from the half adder*/
+  fa1.io.a := io.aFour(1) 
+  fa1.io.b := io.bFour(1)
+  fa1.io.ci := ha.io.co
+  io.sFour(1) := fa1.io.s // bit 1 of sFour is the s from the 1st full adder
+
+  /*inputs of the 2nd full adder are bit 2 of aFour and bFour and co from the 1st full adder*/
+  fa2.io.a := io.aFour(2)
+  fa2.io.b := io.bFour(2)
+  fa2.io.ci := fa1.io.co
+  io.sFour(2) := fa2.io.s // bit 2 of sFour is the s from the 2nd full adder
+
+  /*inputs of the 3rd full adder are bit 3 of aFour and bFour and co from the 2nd full adder*/
+  fa3.io.a := io.aFour(3)
+  fa3.io.b := io.bFour(3)
+  fa3.io.ci := fa2.io.co
+  io.sFour(3) := fa3.io.s // bit 3 of sFour is the s from the 3rd full adder
+  io.coFour := fa3.io.co // the carry out of the 4 bit adder is the co of the final full adder
 }
