@@ -12,66 +12,85 @@ import chisel3.util._
 
 /** controller class */
 class Controller extends Module{
-  
   val io = IO(new Bundle {
-    /* 
-     * TODO: Define IO ports of a the component as stated in the documentation
-     */
-    })
+    val rxd      = Input(Bool())
+    val cnt_s    = Input(Bool())
 
-  // internal variables
-  /* 
-   * TODO: Define internal variables (registers and/or wires), if needed
-   */
+    val cnt_en   = Output(Bool())
+    val shift_en = Output(Bool())
+    val valid    = Output(Bool())
+  })
 
-  // state machine
-  /* 
-   * TODO: Describe functionality if the controller as a state machine
-   */
+  // FSM states
+  val idle :: receive :: Nil = Enum(2)
 
+  // State register
+  val state = RegInit(idle)
+
+  // Registered valid signal
+  val validReg = RegInit(false.B)
+
+  // Default assignments
+  io.cnt_en   := false.B
+  io.shift_en := false.B
+  validReg    := false.B
+
+  switch(state) {
+
+    is(idle) {
+      when(!io.rxd) {
+        state := receive
+      }
+    }
+
+    is(receive) {
+      io.cnt_en   := true.B
+      io.shift_en := true.B
+
+      when(io.cnt_s) {
+        state    := idle
+        validReg := true.B
+      }
+    }
+  }
+
+  io.valid := validReg
 }
 
 
 /** counter class */
 class Counter extends Module{
-  
   val io = IO(new Bundle {
-    /* 
-     * TODO: Define IO ports of a the component as stated in the documentation
-     */
-    })
+    val cnt_en = Input(Bool())
+    val cnt_s  = Output(Bool())
+  })
 
-  // internal variables
-  /* 
-   * TODO: Define internal variables (registers and/or wires), if needed
-   */
+  val count = RegInit(0.U(3.W))
 
-  // state machine
-  /* 
-   * TODO: Describe functionality if the counter as a state machine
-   */
+  when(io.cnt_en) {
+    count := count + 1.U
+  }.otherwise {
+    count := 0.U
+  }
 
-
+  io.cnt_s := count === 7.U
 }
 
 /** shift register class */
 class ShiftRegister extends Module{
-  
   val io = IO(new Bundle {
-    /* 
-     * TODO: Define IO ports of a the component as stated in the documentation
-     */
-    })
+    val rxd      = Input(Bool())
+    val shift_en = Input(Bool())
+    val data     = Output(UInt(8.W))
+  })
 
-  // internal variables
-  /* 
-   * TODO: Define internal variables (registers and/or wires), if needed
-   */
+  val shiftReg = RegInit(0.U(8.W))
 
-  // functionality
-  /* 
-   * TODO: Describe functionality if the shift register
-   */
+  when(io.shift_en) {
+    shiftReg := Cat(shiftReg(6, 0), io.rxd)
+  }
+
+  io.data := shiftReg
 }
 
 /** 
@@ -86,27 +105,26 @@ class ShiftRegister extends Module{
   * indicating that a new data byte is ready.
   */
 class ReadSerial extends Module{
-  
+
   val io = IO(new Bundle {
-    /* 
-     * TODO: Define IO ports of a the component as stated in the documentation
-     */
-    })
+    val rxd   = Input(Bool())
+    val data  = Output(UInt(8.W))
+    val valid = Output(Bool())
+  })
 
+  val controller = Module(new Controller)
+  val counter    = Module(new Counter)
+  val shiftReg   = Module(new ShiftRegister)
 
-  // instanciation of modules
-  /* 
-   * TODO: Instanciate the modules that you need
-   */
+  controller.io.rxd := io.rxd
+  shiftReg.io.rxd   := io.rxd
 
-  // connections between modules
-  /* 
-   * TODO: connect the signals between the modules
-   */
+  counter.io.cnt_en   := controller.io.cnt_en
+  controller.io.cnt_s := counter.io.cnt_s
 
-  // global I/O 
-  /* 
-   * TODO: Describe output behaviour based on the input values and the internal signals
-   */
+  shiftReg.io.shift_en := controller.io.shift_en
 
+  // Outputs
+  io.data  := shiftReg.io.data
+  io.valid := controller.io.valid
 }
