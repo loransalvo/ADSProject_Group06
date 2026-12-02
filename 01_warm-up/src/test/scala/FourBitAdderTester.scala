@@ -31,11 +31,23 @@ class FourBitAdderTester extends AnyFlatSpec with ChiselScalatestTester {
 
   "4-bit Adder" should "work" in {
     test(new FourBitAdder).withAnnotations(Seq(WriteVcdAnnotation)) { dut =>
+      for(a <- 0 to 15){
+        for(b <- 0 to 15){
+          val result = a + b
+          val sum = result & 15 // bitmask 01111, keeps bits 0-3 
+          val carry = result >> 4 // shift 4 bits down
 
+          dut.io.aFour.poke(a.U)
+          dut.io.bFour.poke(b.U)
+
+          dut.io.sFour.expect(sum.U)
+          dut.io.coFour.expect(carry.U)
+
+          dut.clock.step(1) // move one clock cycle forward
+        }
+      }
         
-      /*
-       * TODO: Insert your test cases
-       */  
+ 
         
       
     } 
