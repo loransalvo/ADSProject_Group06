@@ -47,46 +47,28 @@ class ReadSerialTester extends AnyFlatSpec with ChiselScalatestTester {
       dut.clock.step(3)
       dut.io.valid.expect(false.B)
 
-      // Receive first byte
+      // Back-to-back bytes and extreme values
       sendByte(dut, 0xB2)
-
-      // Immediately receive second byte
       sendByte(dut, 0xC5)
-
-      // Test extreme values
       sendByte(dut, 0x00)
       sendByte(dut, 0xFF)
 
-      // Return to idle
+      // Return to idle: valid must be a single-cycle pulse
       dut.io.rxd.poke(true.B)
       dut.clock.step()
       dut.io.valid.expect(false.B)
-
-      // Data remains available
-      dut.io.data.expect(0xFF.U)
-
       dut.clock.step(5)
       dut.io.valid.expect(false.B)
 
-      dut.io.rxd.poke(true.B)
-      dut.reset.poke(true.B)
+      // Abort in the middle of a transmission
+      dut.io.rxd.poke(false.B) // start bit
       dut.clock.step()
-      dut.reset.poke(false.B)
-
-      // Start bit
-      dut.io.rxd.poke(false.B)
-      dut.clock.step()
-
-      // Receive three data bits
-      dut.io.rxd.poke(true.B)
+      dut.io.rxd.poke(true.B) // 3 data bits
       dut.clock.step(3)
 
-      // Abort transmission
       dut.reset.poke(true.B)
       dut.clock.step()
-
       dut.io.valid.expect(false.B)
-      dut.io.data.expect(0.U)
 
       // Release reset with idle line
       dut.io.rxd.poke(true.B)

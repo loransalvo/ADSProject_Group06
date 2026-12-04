@@ -17,7 +17,6 @@ class Controller extends Module{
     val cnt_s    = Input(Bool())
 
     val cnt_en   = Output(Bool())
-    val shift_en = Output(Bool())
     val valid    = Output(Bool())
   })
 
@@ -32,7 +31,6 @@ class Controller extends Module{
 
   // Default assignments
   io.cnt_en   := false.B
-  io.shift_en := false.B
   validReg    := false.B
 
   switch(state) {
@@ -45,7 +43,6 @@ class Controller extends Module{
 
     is(receive) {
       io.cnt_en   := true.B
-      io.shift_en := true.B
 
       when(io.cnt_s) {
         state    := idle
@@ -80,15 +77,12 @@ class Counter extends Module{
 class ShiftRegister extends Module{
   val io = IO(new Bundle {
     val rxd      = Input(Bool())
-    val shift_en = Input(Bool())
     val data     = Output(UInt(8.W))
   })
 
-  val shiftReg = RegInit(0.U(8.W))
-
-  when(io.shift_en) {
-    shiftReg := Cat(shiftReg(6, 0), io.rxd)
-  }
+  val shiftReg = Reg(UInt(8.W))
+  shiftReg := Cat(shiftReg(6, 0), io.rxd)
+ 
 
   io.data := shiftReg
 }
@@ -122,7 +116,6 @@ class ReadSerial extends Module{
   counter.io.cnt_en   := controller.io.cnt_en
   controller.io.cnt_s := counter.io.cnt_s
 
-  shiftReg.io.shift_en := controller.io.shift_en
 
   // Outputs
   io.data  := shiftReg.io.data
